@@ -1,5 +1,6 @@
 using ClinicManagementSystem;
 using ClinicManagementSystem.Contexts;
+using ClinicManagementSystem.Exceptions;
 using ClinicManagementSystem.Profiles;
 using ClinicManagementSystem.Repositories.Classes;
 using ClinicManagementSystem.Repositories.Interfaces;
@@ -28,9 +29,13 @@ builder.Services.AddDbContext<ClinicDbContext>(config =>
     config.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
 
+builder.Services.AddExceptionHandler<GlobalExceptionHander>().AddProblemDetails();
+
 var app = builder.Build();
 
 await app.MigrateAndSeedAsnyc();
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
