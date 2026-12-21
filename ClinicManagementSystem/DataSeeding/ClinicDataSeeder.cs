@@ -24,6 +24,13 @@ public static class ClinicDataSeeder
             logger.LogInformation($"Seeded {doctors.Count} Doctors");
         }
 
+        if (!await dbContext.Patients.AnyAsync())
+        {
+            var patients = LoadFromJson<Patient>(folderPath, "patients.json");
+            dbContext.Patients.AddRange(patients);
+            logger.LogInformation($"Seeded {patients.Count} Patients");
+        }
+
         if (dbContext.ChangeTracker.HasChanges())
         {
             await dbContext.SaveChangesAsync(ct);
