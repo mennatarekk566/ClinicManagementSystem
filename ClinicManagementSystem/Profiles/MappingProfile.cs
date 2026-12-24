@@ -1,4 +1,5 @@
 using AutoMapper;
+using ClinicManagementSystem.DTOs.Appointments;
 using ClinicManagementSystem.DTOs.Clinics;
 using ClinicManagementSystem.DTOs.Doctors;
 using ClinicManagementSystem.DTOs.Patients;
@@ -13,6 +14,17 @@ public class MappingProfile : Profile
         MapClinic();
         MapDoctor();
         MapPatient();
+        MapAppointment();
+    }
+
+    private void MapAppointment()
+    {
+        CreateMap<Appointment, AppointmentDto>()
+            .ForMember(dest => dest.PatientName,
+                       opt => opt.MapFrom(src => src.Patient != null ? src.Patient.FullName : null))
+            .ForMember(dest => dest.DoctorName,
+                       opt => opt.MapFrom(src => src.Doctor != null ? src.Doctor.FullName : null));
+        CreateMap<CreateAppointmentDto, Appointment>();
     }
 
     private void MapPatient()

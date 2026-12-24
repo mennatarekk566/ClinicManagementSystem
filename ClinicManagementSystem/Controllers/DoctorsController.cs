@@ -49,6 +49,7 @@ public class DoctorsController(IDoctorService doctorService) : ControllerBase
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Delete(int id, CancellationToken ct = default)
     {
         var result = await doctorService.DeleteAsync(id, ct);

@@ -40,3 +40,47 @@ Content-Type: application/json
 
 ### Delete doctor
 DELETE {{ClinicManagementSystem_HostAddress}}/api/doctors/1
+
+### Get all appointments
+GET {{ClinicManagementSystem_HostAddress}}/api/appointments
+Accept: application/json
+
+### Get appointment by id
+GET {{ClinicManagementSystem_HostAddress}}/api/appointments/1
+Accept: application/json
+
+### Get patient appointments (history) - 404 for an unknown patient
+GET {{ClinicManagementSystem_HostAddress}}/api/patients/1/appointments
+Accept: application/json
+
+### Get patient appointments - unknown patient
+GET {{ClinicManagementSystem_HostAddress}}/api/patients/999/appointments
+Accept: application/json
+
+### Create appointment
+POST {{ClinicManagementSystem_HostAddress}}/api/appointments
+Content-Type: application/json
+
+{
+  "patientId": 1,
+  "doctorId": 1,
+  "startTime": "2027-01-10T09:00:00",
+  "durationMinutes": 30
+}
+
+### Create overlapping appointment - 409
+POST {{ClinicManagementSystem_HostAddress}}/api/appointments
+Content-Type: application/json
+
+{
+  "patientId": 1,
+  "doctorId": 2,
+  "startTime": "2027-01-10T09:15:00",
+  "durationMinutes": 30
+}
+
+### Delete patient with appointments - 409
+DELETE {{ClinicManagementSystem_HostAddress}}/api/patients/1
+
+### Delete doctor with upcoming appointments - 409
+DELETE {{ClinicManagementSystem_HostAddress}}/api/doctors/1

@@ -1,4 +1,5 @@
 using AutoMapper;
+using ClinicManagementSystem.DTOs.Appointments;
 using ClinicManagementSystem.DTOs.Patients;
 using ClinicManagementSystem.Entities;
 using ClinicManagementSystem.Exceptions;
@@ -7,7 +8,11 @@ using ClinicManagementSystem.Services.Interfaces;
 
 namespace ClinicManagementSystem.Services.Classes;
 
-public class PatientService(IGenericRepository<Patient, int> patientRepository, IMapper mapper) : IPatientService
+public class PatientService(
+    IGenericRepository<Patient, int> patientRepository,
+    IAppointmentRepository appointmentRepository,
+    IMapper mapper
+    ) : IPatientService
 {
     public async Task<IEnumerable<PatientDto>> GetAllAsync(CancellationToken ct = default)
     {
@@ -20,6 +25,16 @@ public class PatientService(IGenericRepository<Patient, int> patientRepository, 
     {
         var patient = await patientRepository.GetByIdAsync(id, ct);
         return mapper.Map<PatientDto>(patient);
+    }
+
+    public async Task<IEnumerable<AppointmentDto>> GetAppointmentsAsync(int id, CancellationToken ct = default)
+    {
+        if (await patientRepository.GetByIdAsync(id, ct) is null)
+            throw new NotFouncException($"patient with id: {id} was not found");
+
+        var appointments = await appointmentRepository.GetByPatientIdAsync(id, ct);
+
+        return mapper.Map<IEnumerable<AppointmentDto>>(appointments);
     }
 
     public async Task<PatientDto> CreateAsync(CreatePatientDto dto, CancellationToken ct = default)
@@ -52,6 +67,9 @@ public class PatientService(IGenericRepository<Patient, int> patientRepository, 
 
         var patient = await patientRepository.GetByIdAsync(id, ct);
         if (patient is null) return false;
+
+        if (await appointmentRepository.HasAnyForPatientAsync(id, ct))
+            throw new ConflictException($"patient {id} has appointments and cannot be deleted");
 
         return await patientRepository.DeleteAsync(patient, ct) > 0;
     }

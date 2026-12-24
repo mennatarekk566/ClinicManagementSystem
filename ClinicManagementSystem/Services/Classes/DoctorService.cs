@@ -1,6 +1,7 @@
 using AutoMapper;
 using ClinicManagementSystem.DTOs.Doctors;
 using ClinicManagementSystem.Entities;
+using ClinicManagementSystem.Exceptions;
 using ClinicManagementSystem.Repositories.Interfaces;
 using ClinicManagementSystem.Services.Interfaces;
 
@@ -8,6 +9,7 @@ namespace ClinicManagementSystem.Services.Classes;
 
 public class DoctorService(
     IDoctorRepository doctorRepository,
+    IAppointmentRepository appointmentRepository,
     IMapper mapper
     ) : IDoctorService
 {
@@ -44,6 +46,10 @@ public class DoctorService(
     {
         var doctor = await doctorRepository.GetByIdWithClinicAsync(id, ct);
         if (doctor is null) return false;
+
+        if (await appointmentRepository.HasUpcomingForDoctorAsync(id, DateTime.UtcNow, ct))
+            throw new ConflictException($"doctor {id} has upcoming appointments and cannot be deleted");
+
         return await doctorRepository.DeleteAsync(doctor, ct) > 0;
     }
 }

@@ -1,3 +1,4 @@
+using ClinicManagementSystem.DTOs.Appointments;
 using ClinicManagementSystem.DTOs.Patients;
 using ClinicManagementSystem.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -25,6 +26,15 @@ public class PatientsController(IPatientService patientService) : ControllerBase
         return result is null ? NotFound() : Ok(result);
     }
 
+    [HttpGet("{id:int}/appointments")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IEnumerable<AppointmentDto>>> GetAppointments(int id, CancellationToken ct = default)
+    {
+        var result = await patientService.GetAppointmentsAsync(id, ct);
+        return Ok(result);
+    }
+
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -49,6 +59,7 @@ public class PatientsController(IPatientService patientService) : ControllerBase
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Delete(int id, CancellationToken ct = default)
     {
         var result = await patientService.DeleteAsync(id, ct);

@@ -10,4 +10,5 @@ public class Patient : BaseEntity<int>
     public DateOnly DateOfBirth { get; set; }
     public Gender Gender { get; set; }
 
+    public ICollection<Appointment> Appointments { get; set; } = [];
 }
