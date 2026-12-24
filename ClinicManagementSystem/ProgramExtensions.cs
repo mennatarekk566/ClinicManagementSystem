@@ -13,13 +13,8 @@ public static class ProgramExtensions
         var dbContext = scope.ServiceProvider.GetRequiredService<ClinicDbContext>();
         var logger = scope.ServiceProvider.GetRequiredService<ILogger<ClinicDbContext>>();
 
-        var pendings = (await dbContext.Database.GetPendingMigrationsAsync()).ToList();
-
-        if (pendings.Count > 0)
-        {
-            logger.LogInformation($"Applying {pendings.Count} pending migrations");
-            await dbContext.Database.MigrateAsync();
-        }
+        logger.LogInformation("Applying database migrations");
+        await dbContext.Database.MigrateAsync();
 
         var folderPath = Path.Combine(app.Environment.ContentRootPath, "DataSeeding", "Files");
 
